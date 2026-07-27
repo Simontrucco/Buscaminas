@@ -1,0 +1,9 @@
+Reinterpretación del clásico juego Buscaminas con una temática de interfaz táctica militar de la Guerra Fría. Desarrollado en HTML5, CSS3 y JavaScript vanilla, el proyecto se enfoca en resolver problemas comunes de usabilidad táctil en pantallas móviles sin perder la fidelidad del juego original.
+
+Características clave:
+
+Diseño Responsive & Zero-Scroll: Adaptación estricta al viewport utilizando CSS Grid y Flexbox para evitar desplazamientos accidentales durante la partida.
+
+Sustitución de Clic Derecho en Móviles: Implementación de un conmutador de modo ("Despejar" vs. "Marcar") para facilitar la jugabilidad táctil fluida sin depender de gestos complejos.
+
+Estética Táctica con CSS Puro: Texturizado avanzado mediante capas de gradientes nativos (patrón de camuflaje, malla de radar y sombras) sin el uso de imágenes externas para garantizar tiempos de carga ultrarrápidos.

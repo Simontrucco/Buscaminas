@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CAMPO MINADO | OPERACIÓN TÁCTICA</title>
+  <style>
+    :root {
+      /* Paleta Militar Vintage / Guerra Fría */
+      --bg: #1A1D16;            /* Verde militar muy oscuro */
+      --panel-bg: #2B3023;      /* Verde olivo oscuro */
+      --tile-bg: #3A4230;       /* Verde militar seco */
+      --tile-hover: #4A543E;
+      --tile-revealed: #D2C9B1;  /* Khaki / Beige militar claro */
+      --text-dark: #1A1D16;
+      --text-light: #E0DBCE;    /* Blanco hueso gastado */
+      --border: #0F110D;
+      --danger: #B83227;        /* Rojo alerta de guerra */
+      --accent-gold: #C29B38;   /* Dorado / Bronce insignia */
+      
+      /* Números Tácticos */
+      --n1: #1E40AF;
+      --n2: #15803D;
+      --n3: #B91C1C;
+      --n4: #6B21A8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    /* PANTALLA COMPLETA CON TEXTURA CAMUFLAJE TÁCTICO + MESH DE RADAR */
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      
+      /* CAPA DE TEXTURA MILITAR (Camuflaje geométrico + Malla de radar en CSS puro) */
+      background-image: 
+        /* 1. Malla fina de radar */
+        radial-gradient(rgba(224, 219, 206, 0.08) 1px, transparent 0),
+        /* 2. Sombras e iluminación de lona militar */
+        radial-gradient(circle at 50% 50%, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 100%),
+        /* 3. Manchas de Camuflaje Olivo 1 */
+        radial-gradient(circle at 20% 20%, #23271e 0%, transparent 40%),
+        /* 4. Manchas de Camuflaje Olivo 2 */
+        radial-gradient(circle at 80% 70%, #151812 0%, transparent 50%),
+        /* 5. Tramado de tela de lona/equipo */
+        repeating-linear-gradient(45deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 2px, transparent 2px, transparent 4px);
+      
+      background-size: 20px 20px, 100% 100%, 300px 300px, 400px 400px, 6px 6px;
+      color: var(--text-light);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: max(10px, 1.5vh) 12px;
+    }
+
+    /* HEADER MILITAR CON REMACHES Y BORDES */
+    header {
+      text-align: center;
+      flex: 0 0 auto;
+      border-bottom: 2px solid var(--accent-gold);
+      width: 100%;
+      max-width: 380px;
+      padding-bottom: 6px;
+      position: relative;
+    }
+
+    h1 {
+      font-size: min(1.4rem, 4vh);
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: var(--text-light);
+      text-transform: uppercase;
+      line-height: 1;
+      text-shadow: 2px 2px 0px rgba(0,0,0,0.8);
+    }
+
+    /* PANEL DE CONTROL SUPERIOR CON TEXTURA RUGOSA */
+    .dashboard {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 380px;
+      background: var(--panel-bg);
+      border: 2px solid var(--border);
+      padding: 8px 12px;
+      margin: 8px 0;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,0.7);
+      background-image: repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 1px, transparent 1px, transparent 3px);
+    }
+
+    .stat-box {
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.55rem;
+      letter-spacing: 1px;
+      color: var(--accent-gold);
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--text-light);
+    }
+
+    .btn-status {
+      background: var(--tile-bg);
+      border: 1.5px solid var(--border);
+      color: var(--text-light);
+      padding: 6px 12px;
+      font-weight: 900;
+      font-size: 0.8rem;
+      cursor: pointer;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 2px 0 var(--border);
+      transition: all 0.1s;
+    }
+
+    .btn-status:active {
+      transform: translateY(2px);
+      box-shadow: none;
+      background: var(--accent-gold);
+      color: var(--bg);
+    }
+
+    /* TABLERO CON EFECTO DE CAJA METÁLICA/LONA MILITAR */
+    .board-container {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-height: 58vh;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      gap: 4px;
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--panel-bg);
+      padding: 8px;
+      border: 3px solid var(--border);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.8), inset 0 0 15px rgba(0,0,0,0.5);
+    }
+
+    /* CASILLEROS / SECTORES */
+    .tile {
+      width: 100%;
+      height: 100%;
+      background: var(--tile-bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: max(1.1rem, 2.5vh);
+      font-weight: 900;
+      color: var(--text-dark);
+      user-select: none;
+      cursor: pointer;
+      box-shadow: inset 1px 1px 0px rgba(255,255,255,0.1);
+      transition: background 0.1s;
+    }
+
+    .tile:hover {
+      background: var(--tile-hover);
+    }
+
+    /* ESTADO REVELADO */
+    .tile.revealed {
+      background: var(--tile-revealed);
+      border-color: #A39B88;
+      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.4);
+      cursor: default;
+    }
+
+    .tile.mine-hit {
+      background: var(--danger) !important;
+      color: #FFF !important;
+    }
+
+    /* COLOR DE NÚMEROS */
+    .tile[data-count="1"] { color: var(--n1); }
+    .tile[data-count="2"] { color: var(--n2); }
+    .tile[data-count="3"] { color: var(--n3); }
+    .tile[data-count="4"] { color: var(--n4); }
+
+    /* BOTONES DE CONTROL INFERIOR */
+    .controls {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-mode {
+      flex: 1;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--border);
+      color: var(--text-light);
+      padding: 10px;
+      font-weight: 800;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 var(--border);
+    }
+
+    .btn-mode.active {
+      background: var(--accent-gold);
+      color: var(--bg);
+      border-color: var(--accent-gold);
+    }
+
+    /* MODAL DE INFORME TÁCTICO */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 17, 13, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--panel-bg);
+      border: 2px solid var(--accent-gold);
+      padding: 25px 20px;
+      text-align: center;
+      max-width: 320px;
+      width: 85%;
+      box-shadow: 10px 10px 0px #000;
+    }
+
+    .modal h2 {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .modal p {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .btn-restart {
+      background: var(--accent-gold);
+      color: var(--bg);
+      border: none;
+      padding: 12px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      cursor: pointer;
+      width: 100%;
+      text-transform: uppercase;
+    }
+
+    .btn-restart:hover {
+      background: var(--text-light);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>CAMPO MINADO</h1>
+  </header>
+
+  <div class="dashboard">
+    <div class="stat-box">
+      <div class="stat-label">AMENAZAS</div>
+      <div class="stat-value" id="mineCount">10</div>
+    </div>
+
+    <button class="btn-status" id="resetBtn" onclick="initGame()">REINICIAR</button>
+
+    <div class="stat-box">
+      <div class="stat-label">TIEMPO</div>
+      <div class="stat-value" id="timer">000</div>
+    </div>
+  </div>
+
+  <div class="board-container">
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-mode active" id="modeDig" onclick="setMode('dig')">
+      💣 DESPEJAR
+    </button>
+    <button class="btn-mode" id="modeFlag" onclick="setMode('flag')">
+      🚩 MARCAR
+    </button>
+  </div>
+
+  <!-- Modal Informe de Misión -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2 id="modalTitle">INFORME DE MISIÓN</h2>
+      <p id="modalSub"></p>
+      <button class="btn-restart" onclick="initGame()">NUEVA MISIÓN</button>
+    </div>
+  </div>
+
+  <script>
+    const BOARD_SIZE = 9;
+    const TOTAL_MINES = 10;
+
+    let board = [];
+    let minePositions = [];
+    let revealedCount = 0;
+    let flagsCount = 0;
+    let isGameOver = false;
+    let timer = 0;
+    let timerInterval = null;
+    let currentMode = 'dig';
+
+    function initGame() {
+      clearInterval(timerInterval);
+      timer = 0;
+      revealedCount = 0;
+      flagsCount = 0;
+      isGameOver = false;
+
+      document.getElementById('timer').textContent = '000';
+      document.getElementById('mineCount').textContent = TOTAL_MINES;
+      document.getElementById('modal').classList.remove('active');
+
+      createBoard();
+      placeMines();
+      startTimer();
+    }
+
+    function createBoard() {
+      const boardEl = document.getElementById('board');
+      boardEl.innerHTML = '';
+      board = [];
+
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        let row = [];
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          const tileEl = document.createElement('div');
+          tileEl.className = 'tile';
+          tileEl.dataset.row = r;
+          tileEl.dataset.col = c;
+
+          tileEl.addEventListener('click', () => handleTileClick(r, c));
+          tileEl.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            toggleFlag(r, c);
+          });
+
+          row.push({
+            el: tileEl,
+            isMine: false,
+            revealed: false,
+            flagged: false,
+            count: 0
+          });
+
+          boardEl.appendChild(tileEl);
+        }
+        board.push(row);
+      }
+    }
+
+    function placeMines() {
+      minePositions = [];
+      let placed = 0;
+
+      while (placed < TOTAL_MINES) {
+        let r = Math.floor(Math.random() * BOARD_SIZE);
+        let c = Math.floor(Math.random() * BOARD_SIZE);
+
+        if (!board[r][c].isMine) {
+          board[r][c].isMine = true;
+          minePositions.push({r, c});
+          placed++;
+        }
+      }
+
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          if (!board[r][c].isMine) {
+            board[r][c].count = countAdjacentMines(r, c);
+          }
+        }
+      }
+    }
+
+    function countAdjacentMines(r, c) {
+      let count = 0;
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          let nr = r + dr;
+          let nc = c + dc;
+          if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
+            if (board[nr][nc].isMine) count++;
+          }
+        }
+      }
+      return count;
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('modeDig').classList.toggle('active', mode === 'dig');
+      document.getElementById('modeFlag').classList.toggle('active', mode === 'flag');
+    }
+
+    function handleTileClick(r, c) {
+      if (isGameOver) return;
+
+      if (currentMode === 'flag') {
+        toggleFlag(r, c);
+      } else {
+        revealTile(r, c);
+      }
+    }
+
+    function toggleFlag(r, c) {
+      const cell = board[r][c];
+      if (cell.revealed || isGameOver) return;
+
+      cell.flagged = !cell.flagged;
+      cell.el.textContent = cell.flagged ? '🚩' : '';
+      
+      flagsCount += cell.flagged ? 1 : -1;
+      document.getElementById('mineCount').textContent = TOTAL_MINES - flagsCount;
+    }
+
+    function revealTile(r, c) {
+      const cell = board[r][c];
+      if (cell.revealed || cell.flagged || isGameOver) return;
+
+      cell.revealed = true;
+      cell.el.classList.add('revealed');
+      revealedCount++;
+
+      if (cell.isMine) {
+        cell.el.classList.add('mine-hit');
+        cell.el.textContent = '💣';
+        endGame(false);
+        return;
+      }
+
+      if (cell.count > 0) {
+        cell.el.textContent = cell.count;
+        cell.el.dataset.count = cell.count;
+      } else {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            let nr = r + dr;
+            let nc = c + dc;
+            if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
+              revealTile(nr, nc);
+            }
+          }
+        }
+      }
+
+      if (revealedCount === (BOARD_SIZE * BOARD_SIZE) - TOTAL_MINES) {
+        endGame(true);
+      }
+    }
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        timer++;
+        document.getElementById('timer').textContent = String(timer).padStart(3, '0');
+      }, 1000);
+    }
+
+    function endGame(win) {
+      isGameOver = true;
+      clearInterval(timerInterval);
+
+      if (!win) {
+        minePositions.forEach(({r, c}) => {
+          const cell = board[r][c];
+          cell.el.classList.add('revealed');
+          cell.el.textContent = '💣';
+        });
+      }
+
+      setTimeout(() => {
+        document.getElementById('modalTitle').textContent = win ? "SECTOR DESPEJADO" : "BAJA EN COMBATE";
+        document.getElementById('modalSub').textContent = win 
+          ? `Misión cumplida con éxito en ${timer} segundos.` 
+          : "Has detonado una mina táctica en el sector.";
+
+        document.getElementById('modal').classList.add('active');
+      }, 400);
+    }
+
+    initGame();
+  </script>
+</body>
+</html>
